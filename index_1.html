@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ecosistema de aprendizaje y simulación para Mecánica Automotriz - primer nivel.">
+  <title>Simulación MCI | Mecánica Automotriz</title>
+  <style>
+    :root{
+      --navy:#10243a;--blue:#1769aa;--cyan:#16a6b6;--gold:#f2b544;
+      --ink:#172536;--muted:#64748b;--paper:#f3f6fa;--white:#fff;
+      --line:#dce4ed;--green:#16845b;--red:#b93838;--shadow:0 12px 32px rgba(16,36,58,.09)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .topbar{background:linear-gradient(115deg,var(--navy),#174c73);color:white;padding:18px max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:13px}.brand-mark{width:46px;height:46px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:23px;font-weight:900}
+    .brand h1{font-size:17px;margin:0}.brand p{margin:2px 0 0;color:#c8d8e8;font-size:12px}
+    .top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .container{max-width:1180px;margin:26px auto;padding:0 20px}
+    .hero{background:linear-gradient(120deg,#e3f1fb,#f7fbff);border:1px solid #cfe2f2;border-radius:20px;padding:28px;display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:center}
+    .eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--blue);font-size:11px;font-weight:800}
+    h2{line-height:1.2;margin:8px 0 12px;font-size:clamp(25px,4vw,36px);color:var(--navy)}
+    h3{margin:0 0 8px;color:var(--navy)}
+    .hero p{color:#42566b;max-width:680px;margin:0}
+    .hero-stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+    .hero-stat strong{font-size:30px;color:var(--blue);display:block}
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:22px;margin-top:22px}
+    aside,.panel{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+    aside{padding:17px;height:max-content;position:sticky;top:15px}
+    .student-card{background:#f0f6fb;border-radius:12px;padding:13px;margin-bottom:16px}
+    .student-card small{color:var(--muted)}.student-card strong{display:block;color:var(--navy);overflow-wrap:anywhere}
+    nav{display:grid;gap:7px}
+    nav button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#42566b;font-weight:650}
+    nav button.active,nav button:hover{background:#eaf3fb;color:var(--blue)}
+    .progress-wrap{margin-top:18px}.progress-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+    .progress{height:8px;background:#e8edf3;border-radius:99px;overflow:hidden}.progress span{height:100%;display:block;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}
+    .panel{padding:24px;min-height:440px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+    .panel-head p{color:var(--muted);margin:0}
+    .tag{display:inline-flex;background:#e9f4fb;color:#1769aa;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:800}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+    .level-card{border:1px solid var(--line);border-radius:14px;padding:17px;display:flex;flex-direction:column;gap:10px;background:#fff}
+    .level-card .number{width:35px;height:35px;border-radius:10px;background:#eaf3fb;color:var(--blue);display:grid;place-items:center;font-weight:900}
+    .level-card p{margin:0;color:var(--muted);font-size:13px;flex:1}
+    .btn{border:0;border-radius:10px;padding:10px 15px;font-weight:750;background:var(--blue);color:white}
+    .btn:hover{filter:brightness(.94)}.btn.secondary{background:#eaf0f6;color:var(--navy)}.btn.gold{background:var(--gold);color:#30230a}.btn.small{padding:7px 10px;font-size:12px}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .case{border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;background:#fbfdff}
+    .case h4{margin:0 0 8px;color:var(--navy);font-size:17px}.case p{margin:7px 0;color:#45596d}
+    .question{padding:15px 0;border-top:1px solid var(--line)}.question:first-child{border-top:0}
+    .question legend{font-weight:750;margin-bottom:10px}.options{display:grid;gap:8px}
+    .option{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;background:white;cursor:pointer}
+    .option:hover{border-color:#83b4d8}.option input{margin-top:4px;accent-color:var(--blue)}
+    .feedback{padding:12px;border-radius:10px;margin-top:12px;font-size:13px}.feedback.good{background:#e9f7f0;color:#126443}.feedback.bad{background:#fff0f0;color:#9e3030}
+    .muted{color:var(--muted)}.hidden{display:none!important}
+    .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+    .metric{background:#f5f8fb;border:1px solid var(--line);border-radius:12px;padding:14px}.metric strong{font-size:24px;color:var(--blue);display:block}
+    .report-table{width:100%;border-collapse:collapse;margin:14px 0}.report-table th,.report-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}.report-table th{color:var(--navy);background:#f5f8fb}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px}.field label{font-weight:700;font-size:13px}.field input,.field select{border:1px solid #cbd5e1;border-radius:9px;padding:11px;background:white;width:100%}
+    .notice{background:#fff8e8;border-left:4px solid var(--gold);padding:12px 14px;border-radius:8px;color:#69501c;font-size:13px;margin:15px 0}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+    .print-only{display:none}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:static}.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){.topbar{align-items:flex-start;flex-direction:column}.panel{padding:17px}.form-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr}.panel-head{flex-direction:column}}
+    @media print{
+      body{background:white}.topbar,aside,.hero,.no-print,footer{display:none!important}
+      .container{max-width:none;margin:0;padding:0}.layout{display:block;margin:0}.panel{border:0;box-shadow:none;padding:0;min-height:0}
+      .print-only{display:block}.report-table th,.report-table td{font-size:11px}
+      .case{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">MCI</div>
+    <div><h1>Simulación MCI</h1><p>Ecosistema de aprendizaje · Mecánica Automotriz</p></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn secondary small" onclick="showView('inicio')">Inicio</button>
+    <button class="btn gold small" onclick="showView('reporte')">Mi reporte</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Aprendizaje basado en problemas</div>
+      <h2>Aprende, diagnostica y resuelve desafíos automotrices.</h2>
+      <p>Recorre los niveles básico, medio y avanzado mediante situaciones técnicas contextualizadas. Comprueba tus conocimientos y recibe retroalimentación vinculada con las competencias del primer nivel.</p>
+    </div>
+    <div class="hero-stat"><span class="muted">Tu avance formativo</span><strong id="heroProgress">0%</strong><span class="muted">Actividades completadas</span></div>
+  </section>
+
+  <div class="layout">
+    <aside>
+      <div class="student-card"><small>Estudiante activo</small><strong id="sideName">No has iniciado sesión</strong><small id="sideId">Regístrate para comenzar</small></div>
+      <nav>
+        <button class="active" data-view="inicio" onclick="showView('inicio')">⌂ &nbsp; Panel principal</button>
+        <button data-view="registro" onclick="showView('registro')">♙ &nbsp; Registro</button>
+        <button data-view="rutas" onclick="showView('rutas')">▤ &nbsp; Rutas de aprendizaje</button>
+        <button data-view="reporte" onclick="showView('reporte')">▧ &nbsp; Resultados y reporte</button>
+      </nav>
+      <div class="progress-wrap"><div class="progress-head"><span>Progreso global</span><b id="sidePercent">0%</b></div><div class="progress"><span id="sideBar"></span></div></div>
+      <p class="muted" style="font-size:11px;margin-top:15px">Los avances se guardan en este navegador mediante almacenamiento local.</p>
+    </aside>
+
+    <section class="panel">
+      <div id="view-inicio">
+        <div class="panel-head"><div><span class="tag">ENTORNO FORMATIVO</span><h3 style="font-size:24px;margin-top:10px">Bienvenido al ecosistema MCI</h3><p>Una experiencia progresiva para desarrollar criterio técnico y competencias profesionales.</p></div></div>
+        <div class="notice">Para iniciar, registra tus nombres y apellidos. Luego podrás ingresar a las actividades de cada nivel. Completa las actividades en orden para construir tu ruta de aprendizaje.</div>
+        <div class="cards">
+          <article class="level-card"><div class="number">01</div><h3>Fundamentos</h3><p>Reconoce conceptos, componentes, herramientas y normas esenciales del taller automotriz.</p><button class="btn" onclick="showView('registro')">Registrarme</button></article>
+          <article class="level-card"><div class="number">02</div><h3>Aplicación técnica</h3><p>Interpreta mediciones, analiza circuitos y selecciona procedimientos de trabajo.</p><button class="btn secondary" onclick="showView('rutas')">Ver rutas</button></article>
+          <article class="level-card"><div class="number">03</div><h3>Resolución de problemas</h3><p>Integra conocimientos para analizar situaciones técnicas y justificar decisiones.</p><button class="btn secondary" onclick="showView('rutas')">Explorar casos</button></article>
+        </div>
+        <div style="margin-top:25px"><h3>Competencias que desarrollarás</h3><ul class="muted"><li>Identificar componentes, sistemas, herramientas e instrumentos automotrices.</li><li>Aplicar procedimientos básicos de medición y verificación.</li><li>Interpretar información técnica y analizar posibles causas de fallas.</li><li>Seleccionar prácticas seguras y responsables con el ambiente.</li><li>Comunicar decisiones técnicas con argumentos.</li></ul></div>
+      </div>
+
+      <div id="view-registro" class="hidden">
+        <div class="panel-head"><div><span class="tag">IDENTIFICACIÓN ACADÉMICA</span><h3 style="font-size:24px;margin-top:10px">Registro del estudiante</h3><p>Completa tus datos para crear tu perfil de aprendizaje en este dispositivo.</p></div></div>
+        <form id="registrationForm">
+          <div class="form-grid">
+            <div class="field"><label for="firstName">Nombres *</label><input id="firstName" required maxlength="60" placeholder="Ej. Juan Carlos"></div>
+            <div class="field"><label for="lastName">Apellidos *</label><input id="lastName" required maxlength="60" placeholder="Ej. Pérez López"></div>
+            <div class="field"><label for="studentCode">Identificación / código estudiantil</label><input id="studentCode" maxlength="30" placeholder="Opcional"></div>
+            <div class="field"><label for="cohort">Paralelo o grupo</label><input id="cohort" maxlength="30" placeholder="Ej. Primero A"></div>
+          </div>
+          <div class="notice">Privacidad: esta versión guarda los datos únicamente en el almacenamiento local del navegador. No envía información a un servidor ni crea cuentas institucionales.</div>
+          <button class="btn" type="submit">Guardar registro y continuar</button>
+        </form>
+      </div>
+
+      <div id="view-rutas" class="hidden">
+        <div class="panel-head"><div><span class="tag">TRAYECTORIA FORMATIVA</span><h3 style="font-size:24px;margin-top:10px">Rutas de aprendizaje</h3><p>Completa cada desafío. Cada respuesta incluye retroalimentación inmediata al evaluar.</p></div></div>
+        <div id="routeList" class="cards"></div>
+        <div id="activityArea" class="hidden"></div>
+      </div>
+
+      <div id="view-reporte" class="hidden">
+        <div id="reportContent">
+          <div class="panel-head"><div><span class="tag">EVIDENCIA DE APRENDIZAJE</span><h3 style="font-size:24px;margin-top:10px">Reporte de resultados</h3><p>Resumen del desempeño y recomendaciones de mejora.</p></div></div>
+          <div id="reportBody"></div>
+        </div>
+        <div class="no-print" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
+          <button class="btn" onclick="printReport()">Descargar reporte en PDF</button>
+          <button class="btn secondary" onclick="resetProgress()">Reiniciar actividades</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Simulación MCI · Recurso demostrativo para el primer nivel de Tecnología Superior en Mecánica Automotriz.</footer>
+
+<script>
+const STORAGE_KEY = "simulacionMCI_v1";
+const activities = [
+ {id:"basico",level:"Básico",title:"Fundamentos del taller y seguridad",competency:"Reconoce herramientas, equipos y prácticas seguras en el entorno de trabajo.",content:"En el taller se prepara una intervención de mantenimiento preventivo. Antes de iniciar, el técnico debe organizar el área, seleccionar herramientas y controlar los riesgos.",questions:[
+  {q:"Antes de intervenir un vehículo, ¿qué acción debe realizarse prioritariamente?",opts:["Comenzar a desmontar para ahorrar tiempo","Identificar riesgos, asegurar el vehículo y utilizar EPP","Encender todos los equipos del taller"],a:1,why:"La seguridad inicia con la identificación de peligros, inmovilización adecuada del vehículo y uso de equipos de protección personal."},
+  {q:"¿Cuál es la función principal de una llave dinamométrica?",opts:["Medir temperatura","Aplicar un par de apriete especificado","Medir resistencia eléctrica"],a:1,why:"La llave dinamométrica permite aplicar un torque controlado según las especificaciones técnicas."},
+  {q:"¿Qué práctica contribuye a la gestión ambiental del taller?",opts:["Verter aceite usado al desagüe","Mezclar residuos sin clasificación","Separar y entregar los residuos a gestores autorizados"],a:2,why:"Los aceites, filtros y otros residuos deben segregarse y gestionarse conforme a los procedimientos ambientales aplicables."}
+ ]},
+ {id:"medio",level:"Medio",title:"Metrología y verificación dimensional",competency:"Selecciona instrumentos de medición e interpreta resultados frente a especificaciones técnicas.",content:"Se recibe un componente mecánico cuyo diámetro debe verificarse antes de reutilizarlo. La ficha técnica establece un rango admisible. El estudiante debe seleccionar el instrumento y justificar la medición.",questions:[
+  {q:"¿Qué instrumento es apropiado para medir con precisión el diámetro exterior de un eje?",opts:["Micrómetro exterior o calibrador, según tolerancia requerida","Flexómetro de construcción","Manómetro"],a:0,why:"El micrómetro exterior ofrece alta precisión; el calibrador puede utilizarse cuando su resolución satisface la tolerancia requerida."},
+  {q:"Una medición solo es útil si se realiza...",opts:["Sin limpiar las superficies","Con el instrumento adecuado, calibrado y técnica correcta","Una sola vez aunque el resultado sea dudoso"],a:1,why:"La confiabilidad exige instrumento apropiado y verificado, superficies limpias y procedimiento consistente."},
+  {q:"Si el valor medido está fuera del límite indicado por el fabricante, corresponde...",opts:["Ignorar la ficha técnica","Ajustar el dato para que coincida","Registrar el resultado y evaluar reparación o sustitución"],a:2,why:"Los resultados deben compararse con especificaciones; una medida fuera de tolerancia requiere evaluación técnica y registro."}
+ ]},
+ {id:"avanzado",level:"Avanzado",title:"Diagnóstico inicial de un circuito eléctrico",competency:"Analiza síntomas, plantea hipótesis y selecciona verificaciones básicas para localizar fallas.",content:"Un vehículo presenta una lámpara que no enciende. El fusible parece íntegro, pero todavía no se ha comprobado alimentación, masa ni continuidad. Formula una secuencia de diagnóstico segura y lógica.",questions:[
+  {q:"Después de confirmar el síntoma y revisar el diagrama, ¿qué conviene verificar?",opts:["Cambiar todos los componentes","Comprobar alimentación y masa con un multímetro siguiendo el procedimiento","Puentearel fusible por uno de mayor amperaje"],a:1,why:"La medición ordenada de alimentación y masa permite acotar el circuito. Nunca debe instalarse un fusible de mayor capacidad ni puentear protecciones."},
+  {q:"¿Qué indica una caída de tensión excesiva en una conexión bajo carga?",opts:["Posible resistencia no deseada en conexión o conductor","Que la batería siempre está perfecta","Que el circuito no necesita revisión"],a:0,why:"Una caída de tensión elevada puede revelar corrosión, terminal flojo o conductor deteriorado; se debe localizar el punto y reparar según especificación."},
+  {q:"¿Cuál es la mejor práctica al finalizar el diagnóstico?",opts:["Entregar el vehículo sin explicar","Registrar mediciones, causa probable, intervención y verificación final","Borrar toda evidencia de la falla"],a:1,why:"El registro técnico y la comprobación posterior permiten trazabilidad, comunicación y validación de la reparación."}
+ ]}
+];
+let state = loadState();
+function loadState(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{student:null,results:{}}}catch(e){return {student:null,results:{}}}}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));updateShell()}
+function updateShell(){
+ const s=state.student;
+ document.getElementById("sideName").textContent=s?`${s.firstName} ${s.lastName}`:"No has iniciado sesión";
+ document.getElementById("sideId").textContent=s?(s.code||s.cohort||"Estudiante registrado"):"Regístrate para comenzar";
+ const done=Object.keys(state.results).length, pct=Math.round(done/activities.length*100);
+ document.getElementById("heroProgress").textContent=pct+"%";
+ document.getElementById("sidePercent").textContent=pct+"%";
+ document.getElementById("sideBar").style.width=pct+"%";
+}
+function showView(view){
+ ["inicio","registro","rutas","reporte"].forEach(v=>document.getElementById("view-"+v).classList.toggle("hidden",v!==view));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ if(view==="rutas")renderRoutes();
+ if(view==="reporte")renderReport();
+}
+document.getElementById("registrationForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ state.student={firstName:document.getElementById("firstName").value.trim(),lastName:document.getElementById("lastName").value.trim(),code:document.getElementById("studentCode").value.trim(),cohort:document.getElementById("cohort").value.trim(),registeredAt:new Date().toISOString()};
+ saveState();showView("rutas");
+});
+function renderRoutes(){
+ const list=document.getElementById("routeList");
+ list.innerHTML=activities.map((a,i)=>{
+  const r=state.results[a.id],locked=i>0&&!state.results[activities[i-1].id];
+  return `<article class="level-card"><div class="number">0${i+1}</div><span class="tag">${a.level}</span><h3>${a.title}</h3><p>${a.competency}</p><div>${r?`<b style="color:var(--green)">Completado · ${r.score}/10</b>`:locked?'<span class="muted">Completa el nivel anterior para desbloquear.</span>':'<span class="muted">Pendiente</span>'}</div><button class="btn ${r?'secondary':''}" ${locked?'disabled':''} onclick="openActivity('${a.id}')">${r?'Revisar actividad': 'Iniciar desafío'}</button></article>`;
+ }).join("");
+}
+function openActivity(id){
+ if(!state.student){showView("registro");alert("Primero registra tus nombres y apellidos.");return}
+ const a=activities.find(x=>x.id===id),area=document.getElementById("activityArea");
+ area.classList.remove("hidden");
+ area.innerHTML=`<div class="case"><span class="tag">${a.level.toUpperCase()}</span><h4>${a.title}</h4><p>${a.content}</p><p><b>Competencia:</b> ${a.competency}</p></div>
+ <form id="quizForm">${a.questions.map((q,i)=>`<fieldset class="question" style="border:0;padding-left:0;padding-right:0"><legend>${i+1}. ${q.q}</legend><div class="options">${q.opts.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}" required> <span>${o}</span></label>`).join("")}</div></fieldset>`).join("")}<button class="btn" type="submit">Evaluar respuestas</button> <button type="button" class="btn secondary" onclick="document.getElementById('activityArea').classList.add('hidden')">Cerrar</button></form><div id="quizFeedback"></div>`;
+ document.getElementById("quizForm").addEventListener("submit",e=>{e.preventDefault();evaluate(a)});
+ area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function evaluate(a){
+ const form=document.getElementById("quizForm"),answers=a.questions.map((q,i)=>Number(new FormData(form).get("q"+i)));
+ const correct=answers.filter((v,i)=>v===a.questions[i].a).length,score=Math.round((correct/a.questions.length*10)*10)/10;
+ state.results[a.id]={score,correct,total:a.questions.length,answers,completedAt:new Date().toISOString()};
+ saveState();
+ const fb=document.getElementById("quizFeedback");
+ fb.innerHTML=`<div class="case"><h3>Resultado: ${score.toFixed(1)}/10</h3><p>${correct} de ${a.questions.length} respuestas correctas.</p>${a.questions.map((q,i)=>`<div class="feedback ${answers[i]===q.a?'good':'bad'}"><b>${i+1}. ${answers[i]===q.a?'Respuesta correcta':'Revisa este concepto'}.</b> ${q.why}</div>`).join("")}<p><b>Recomendación:</b> ${score>=8?'Demuestras un dominio satisfactorio. Refuerza la argumentación técnica y aplica el procedimiento en nuevos casos.':score>=6?'Alcanzas parcialmente la competencia. Repasa los conceptos asociados a las respuestas incorrectas y vuelve a revisar el procedimiento.':'Necesitas reforzar los fundamentos. Estudia el contenido, identifica por qué fallaron tus decisiones y solicita acompañamiento docente.'}</p></div><button class="btn" onclick="renderRoutes();document.getElementById('activityArea').classList.add('hidden')">Volver a las rutas</button>`;
+ fb.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderReport(){
+ const body=document.getElementById("reportBody"),s=state.student;
+ if(!s){body.innerHTML='<div class="notice">Todavía no existe un registro. Regístrate para generar tu reporte individual.</div>';return}
+ const rows=activities.map(a=>({a,r:state.results[a.id]}));
+ const scores=rows.filter(x=>x.r).map(x=>x.r.score),avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
+ const pct=Math.round(scores.length/activities.length*100);
+ let feedback=pct===100&&avg>=8?"Has completado la ruta y alcanzado un desempeño satisfactorio en las actividades propuestas.":pct===0?"Aún no existen evidencias de evaluación. Inicia el nivel básico para generar resultados y recibir retroalimentación.":"Tu proceso está en desarrollo. Continúa con las actividades pendientes y refuerza las competencias señaladas en cada retroalimentación.";
+ body.innerHTML=`<div class="print-only"><h2>Instituto Superior Tecnológico La Maná</h2><p>Simulación MCI · Reporte individual de aprendizaje</p></div>
+ <h3>Datos del estudiante</h3><p><b>Nombre:</b> ${escapeHTML(s.firstName)} ${escapeHTML(s.lastName)}<br><b>Código:</b> ${escapeHTML(s.code||"No registrado")}<br><b>Grupo:</b> ${escapeHTML(s.cohort||"No registrado")}<br><b>Fecha del reporte:</b> ${new Date().toLocaleDateString("es-EC")}</p>
+ <div class="metric-grid"><div class="metric"><span class="muted">Actividades completadas</span><strong>${scores.length}/${activities.length}</strong></div><div class="metric"><span class="muted">Promedio actual</span><strong>${avg.toFixed(1)}/10</strong></div><div class="metric"><span class="muted">Avance de ruta</span><strong>${pct}%</strong></div></div>
+ <h3>Resultados por nivel</h3><table class="report-table"><thead><tr><th>Nivel / actividad</th><th>Competencia evaluada</th><th>Resultado</th><th>Estado</th></tr></thead><tbody>${rows.map(({a,r})=>`<tr><td>${a.level}: ${a.title}</td><td>${a.competency}</td><td>${r?r.score.toFixed(1)+"/10":"—"}</td><td>${r?"Completado":"Pendiente"}</td></tr>`).join("")}</tbody></table>
+ <h3>Retroalimentación curricular</h3><p>${feedback}</p><ul>${rows.map(({a,r})=>`<li><b>${a.level} – ${a.title}:</b> ${r?(r.score>=8?"Competencia demostrada en esta actividad. Mantén la precisión y fundamenta tus decisiones técnicas.":r.score>=6?"Competencia en desarrollo. Revisa los conceptos y procedimientos relacionados con los errores.":"Requiere reforzamiento. Repasa los fundamentos y practica la secuencia de análisis antes de avanzar."):"Actividad pendiente: completa el desafío para obtener evidencia de esta competencia."}</li>`).join("")}</ul>
+ <h3>Recomendaciones generales</h3><ul><li>Relaciona cada decisión con manuales, fichas técnicas y especificaciones del fabricante.</li><li>Registra mediciones y observaciones con unidades y condiciones de prueba.</li><li>Aplica siempre procedimientos de seguridad y gestión responsable de residuos.</li><li>Explica el razonamiento que sustenta el diagnóstico o procedimiento seleccionado.</li></ul>
+ <p class="muted" style="font-size:11px">Este reporte corresponde a una herramienta formativa demostrativa. Los resultados reflejan las respuestas registradas en esta plataforma y deben complementarse con evaluación práctica y criterio docente.</p>`;
+}
+function printReport(){renderReport();window.print()}
+function resetProgress(){
+ if(!confirm("¿Deseas borrar los resultados de las actividades? Se conservarán los datos del estudiante."))return;
+ state.results={};saveState();renderReport();alert("Los resultados de actividades se han reiniciado.");
+}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+updateShell();
+if(state.student){document.getElementById("firstName").value=state.student.firstName||"";document.getElementById("lastName").value=state.student.lastName||"";document.getElementById("studentCode").value=state.student.code||"";document.getElementById("cohort").value=state.student.cohort||""}
+</script>
+</body>
+</html>
